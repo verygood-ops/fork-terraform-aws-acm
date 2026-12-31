@@ -10,6 +10,7 @@ module "wrapper" {
   create_route53_records_only                 = try(each.value.create_route53_records_only, var.defaults.create_route53_records_only, false)
   distinct_domain_names                       = try(each.value.distinct_domain_names, var.defaults.distinct_domain_names, [])
   dns_ttl                                     = try(each.value.dns_ttl, var.defaults.dns_ttl, 60)
+  dns_validation_ttl_by_domain                = try(each.value.dns_validation_ttl_by_domain, var.defaults.dns_validation_ttl_by_domain, {})
   domain_name                                 = try(each.value.domain_name, var.defaults.domain_name, "")
   key_algorithm                               = try(each.value.key_algorithm, var.defaults.key_algorithm, null)
   putin_khuylo                                = try(each.value.putin_khuylo, var.defaults.putin_khuylo, true)

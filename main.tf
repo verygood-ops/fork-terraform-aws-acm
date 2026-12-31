@@ -50,7 +50,11 @@ resource "aws_route53_record" "validation" {
   zone_id = lookup(var.zones, element(local.validation_domains, count.index)["domain_name"], var.zone_id)
   name    = element(local.validation_domains, count.index)["resource_record_name"]
   type    = element(local.validation_domains, count.index)["resource_record_type"]
-  ttl     = var.dns_ttl
+  ttl = lookup(
+    coalesce(var.dns_validation_ttl_by_domain, {}),
+    lower(trimsuffix(element(local.validation_domains, count.index)["domain_name"], ".")),
+    var.dns_ttl,
+  )
 
   records = [
     element(local.validation_domains, count.index)["resource_record_value"]
