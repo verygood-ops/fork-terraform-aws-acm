@@ -111,6 +111,22 @@ variable "dns_ttl" {
   default     = 60
 }
 
+variable "dns_validation_ttl_by_domain" {
+  description = "DNS validation record TTL overrides in seconds, keyed by lowercase domain name without a wildcard prefix or trailing dot. Other records use dns_ttl."
+  type        = map(number)
+  default     = {}
+
+  validation {
+    condition = alltrue([
+      for domain, ttl in coalesce(var.dns_validation_ttl_by_domain, {}) :
+      domain != "" && domain == trimspace(domain) &&
+      domain == lower(trimsuffix(trimprefix(domain, "*."), ".")) &&
+      try(ttl >= 0 && ttl == floor(ttl), false)
+    ])
+    error_message = "Use lowercase domain names without a wildcard prefix or trailing dot, and nonnegative whole-second TTLs."
+  }
+}
+
 variable "acm_certificate_domain_validation_options" {
   description = "A list of domain_validation_options created by the ACM certificate to create required Route53 records from it (used when create_route53_records_only is set to true)"
   type        = any
